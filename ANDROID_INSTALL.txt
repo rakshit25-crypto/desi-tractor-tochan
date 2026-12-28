@@ -1,0 +1,15 @@
+DESI TRACTOR TOCHAN – ANDROID INSTALL GUIDE
+
+This package is a Progressive Web App (PWA) version. It is NOT an APK.
+
+To install on Android:
+1. Upload the contents of this folder to an HTTPS website host (for example, a static hosting service).
+2. Open the hosted website URL in Google Chrome on your Android phone.
+3. Open Chrome menu (⋮) and choose "Install app" or "Add to Home screen".
+4. Confirm. The game will appear as an app icon and open in landscape mode.
+
+Important:
+- The game uses Three.js from a CDN, so internet is required to load the 3D engine.
+- The game is still a prototype: tractor geometry is procedural/low-poly; synthesized engine audio is a placeholder.
+- Online multiplayer is not fully implemented. A WebSocket server must be deployed and the client/server room synchronization completed.
+- For a real APK, open the separate Android Studio project in Android Studio and build an APK on a computer with Android SDK installed.

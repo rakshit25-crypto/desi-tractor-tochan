@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Desi Tractor Tochan – Android Edition 3.0</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fd0ed;font-family:system-ui,Arial;color:#fff}#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:#14251de8;border:1px solid #ffffff40;border-radius:16px;padding:13px;backdrop-filter:blur(8px);box-shadow:0 8px 30px #0005}
+#menu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,460px);text-align:center}
+h1{font-size:clamp(24px,6vw,36px);margin:3px 0 5px;color:#ffe27a;text-shadow:0 3px #5b3415}p{color:#e8f1e7;line-height:1.4;font-size:14px}
+button{border:0;border-radius:11px;padding:11px 14px;margin:4px;background:#f3b52c;color:#241a08;font-size:14px;font-weight:900;cursor:pointer}button.alt{background:#e8f0e8}button:disabled{opacity:.45}
+#hud{position:absolute;top:10px;left:10px;display:none;font-weight:800;line-height:1.55;font-size:13px}
+#controls{position:absolute;bottom:12px;left:0;right:0;display:none;justify-content:space-between;padding:0 12px;pointer-events:none}
+.pad{display:flex;gap:8px;pointer-events:auto}.ctrl{width:62px;height:62px;border-radius:50%;background:#182a22dd;color:white;border:2px solid #ffffff99;font-size:23px;touch-action:none;padding:0}
+#hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;text-shadow:0 2px 4px #000;white-space:nowrap;display:none}
+#toast{position:absolute;top:17%;left:50%;transform:translateX(-50%);background:#14251de8;padding:10px 15px;border-radius:12px;display:none;font-weight:900;text-align:center}
+#garage,#tow,#multi{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,520px);max-height:86vh;overflow:auto}
+#garage h2,#tow h2,#multi h2{margin:0 0 8px;color:#ffe27a}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.small{font-size:11px;color:#cbd9ca}.bar{height:14px;border-radius:20px;background:#ffffff30;overflow:hidden;margin:8px 0}.fill{height:100%;width:50%;background:#f5c341}
+#towMeter{font-weight:900;text-align:center;font-size:19px}
+@media(max-width:450px){button{padding:9px 10px;font-size:12px}.ctrl{width:57px;height:57px}}
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14251d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"></head><body>
+<div id="game"></div>
+<div id="hud" class="panel">🪙 Coins: <span id="coins">0</span> &nbsp; ⭐ Level: <span id="level">1</span><br>🚜 <span id="tractorLabel">Mahindra</span> · ⚙️ Power <span id="power">1</span><br>🎯 <span id="mission">Explore the village</span></div>
+<div id="menu" class="panel"><h1>🚜 DESI TRACTOR TOCHAN</h1><b style="color:#bfe6a7">OPEN WORLD • INDIAN TRACTORS</b><p>Explore a big village, drive through fields, upgrade your tractor and take on arcade tractor-pull challenges.</p>
+<button id="start">▶ START EXPLORING</button><button class="alt" id="openGarage">🛠 GARAGE & UPGRADES</button><br>
+<button class="alt" id="openTow">🏁 TOCHAN CHALLENGE</button><button class="alt" id="openMulti">👥 MULTIPLAYER</button>
+<p class="small">Mobile touch controls • Keyboard: WASD / arrow keys</p></div>
+<div id="garage" class="panel"><h2>🛠 Indian Tractor Garage</h2><p class="small">Choose from popular Indian-market tractor brands. Models and paint are game-style representations.</p><div id="tractorChoices" class="grid"></div><hr>
+<b>Upgrades</b><div id="upgradeText"></div><button id="upgradeEngine">⚡ Engine power – 30 coins</button><button id="upgradeGrip">🛞 Tyre grip – 25 coins</button><br><button class="alt" id="garageClose">Back</button></div>
+<div id="tow" class="panel"><h2>🏁 Arcade Tochan Arena</h2><p>Friendly tractor-pull challenge against a computer rival. Build your pull meter by tapping PULL or pressing Space. No real-world towing instructions—just arcade gameplay.</p><div id="towMeter">Your pull: 0%</div><div class="bar"><div class="fill" id="towFill"></div></div><div id="rivalMeter">Rival: 0%</div><button id="pull">💪 PULL!</button><button class="alt" id="towStart">Start / Reset Match</button><button class="alt" id="towClose">Back</button></div>
+<div id="customPanel" class="panel" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,500px)">
+<h2 style="margin:0 0 8px;color:#ffe27a">🎨 Tractor Customization</h2>
+<p>Choose a paint finish and wheel style. Changes apply to your current tractor.</p>
+<div class="grid">
+<button class="alt" data-paint="0xc52e25">🔴 Classic Red</button><button class="alt" data-paint="0x2865bd">🔵 Royal Blue</button>
+<button class="alt" data-paint="0x3b963d">🟢 Field Green</button><button class="alt" data-paint="0xe0b52e">🟡 Mustard Gold</button>
+<button class="alt" data-paint="0xeeeeee">⚪ Pearl White</button><button class="alt" data-paint="0x222222">⚫ Midnight Black</button>
+</div>
+<p id="customStatus" class="small">Selected tractor: factory finish</p>
+<button id="customClose" class="alt">Back</button></div>
+<div id="multi" class="panel"><h2>👥 Multiplayer</h2><p><b>Local 2-player:</b> Play together on one keyboard. Player 1 uses W/A/S/D. Player 2 uses arrow keys. First to collect 5 field tokens wins.</p><p class="small">Online matchmaking needs a live server and player accounts, so online multiplayer is not connected in this prototype.</p><button id="localMulti">Start local 2-player</button><button class="alt" id="multiClose">Back</button></div>
+<div id="controls"><div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="pad"><button class="ctrl" id="brake">▼</button><button class="ctrl" id="gas">▲</button></div></div><div id="hint">Drive around the village • collect glowing field coins • visit the arena!</div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),root=$('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd0ed);scene.fog=new THREE.Fog(0x8fd0ed,100,330);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x557744,2));let sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-40,80,45);sun.castShadow=true;scene.add(sun);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.86});
+const grass=M(0x579d43),soil=M(0x9a794f),dark=M(0x292b2a),gold=M(0xffd33d),glass=M(0x9dd5df);
+function mesh(geo,mat,x,y,z,parent=scene){let o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+mesh(new THREE.PlaneGeometry(700,700),grass,0,-.15,0).rotation.x=-Math.PI/2;
+const road=mesh(new THREE.PlaneGeometry(20,600),soil,0,-.03,-95);road.rotation.x=-Math.PI/2;
+for(let x of [-80,-55,55,80]){let field=mesh(new THREE.PlaneGeometry(32,460),M(0x8eae43),x,-.08,-95);field.rotation.x=-Math.PI/2;for(let z=-310;z<130;z+=8){let row=mesh(new THREE.BoxGeometry(25,.04,.13),M(0x73913b),x,-.015,z);}}
+function tree(x,z){let g=new THREE.Group();mesh(new THREE.CylinderGeometry(.22,.3,2,7),M(0x79502e),0,1,0,g);mesh(new THREE.SphereGeometry(1.4,9,7),M(0x2d7837),0,2.7,0,g);g.position.set(x,0,z);scene.add(g)}
+for(let i=0;i<170;i++){let x=(Math.random()-.5)*300,z=(Math.random()-.5)*560;if(Math.abs(x)>15)tree(x,z)}
+for(let i=0;i<28;i++){let x=(i%2?1:-1)*(18+Math.random()*25),z=-30-Math.floor(i/2)*27;mesh(new THREE.BoxGeometry(8,4,7),M(0xd9b879),x,2,z);let roof=mesh(new THREE.ConeGeometry(6.5,3,4),M(0x98472d),x,5.4,z);roof.rotation.y=Math.PI/4}
+const brands=[
+['Mahindra 575 DI',0xc52e25],['Swaraj 855 FE',0x2865bd],['Sonalika DI 750',0x2e85c8],['John Deere 5310',0x3b963d],
+['New Holland 3630',0x2475c4],['Massey Ferguson 241',0xc63832],['Eicher 557',0x4b8b55],['Farmtrac 60',0x315aab],
+['Powertrac Euro',0x2d75b7],['Kubota MU',0xd94a2c],['Preet 4549',0x3a9149],['Indo Farm 3055',0xc44c29],
+['VST Shakti',0x3b8d4b],['Captain 280',0xd6a52c],['ACE DI',0xe2b62b],['Force Balwan',0x367e4a]
+];let selected=0,coins=80,engine=1,grip=1,level=1;
+function makeTractor(color){let g=new THREE.Group(),body=mesh(new THREE.BoxGeometry(2.1,.75,3.2),M(color),0,1.25,0,g);mesh(new THREE.BoxGeometry(1.65,1.45,1.5),M(0x263b45),0,2.1,-.35,g);mesh(new THREE.BoxGeometry(1.5,.1,1.35),glass,0,2.55,-.35,g);mesh(new THREE.BoxGeometry(2.5,.22,.65),dark,0,1.7,-1.85,g);
+for(let [x,z,r] of [[-1.15,1,.83],[1.15,1,.83],[-1.15,-1.25,.48],[1.15,-1.25,.48]]){let w=mesh(new THREE.CylinderGeometry(r,r,.42,16),dark,x,r,z,g);w.rotation.z=Math.PI/2;let hub=mesh(new THREE.CylinderGeometry(r*.4,r*.4,.44,12),gold,x,r,z,g);hub.rotation.z=Math.PI/2}return g}
+const player=makeTractor(brands[0][1]);scene.add(player);player.position.set(0,0,10);player.rotation.y=Math.PI;
+const rival=makeTractor(0x2865bd);scene.add(rival);rival.position.set(5,0,8);rival.rotation.y=Math.PI;
+const p2=makeTractor(0x3b963d);scene.add(p2);p2.visible=false;p2.position.set(4,0,10);
+function chooseTractor(i){selected=i;player.children[0].material=M(brands[i][1]);$('tractorLabel').textContent=brands[i][0];renderGarage()}
+function renderGarage(){$('tractorChoices').innerHTML=brands.map((b,i)=>`<button class="alt" data-i="${i}" style="border-left:8px solid #${b[1].toString(16).padStart(6,'0')}">${b[0]}${i===selected?' ✓':''}</button>`).join('');$('tractorChoices').querySelectorAll('button').forEach(b=>b.onclick=()=>chooseTractor(+b.dataset.i));$('upgradeText').innerHTML=`<p>Engine power: ${engine} • Tyre grip: ${grip}<br>Coins available: 🪙 ${coins}</p>`;$('upgradeEngine').textContent=`⚡ Engine power – 30 coins (Level ${engine})`;$('upgradeGrip').textContent=`🛞 Tyre grip – 25 coins (Level ${grip})`}
+function show(id){['menu','garage','tow','multi','customPanel'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1900)}
+let running=false,speed=0,mode='explore',last=0;const keys={};let pickups=[];
+let engineAudio=null,engineOsc=null,engineGain=null,engineFilter=null;
+function startEngineAudio(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!engineAudio){engineAudio=new AC();engineOsc=engineAudio.createOscillator();engineGain=engineAudio.createGain();engineFilter=engineAudio.createBiquadFilter();
+   engineOsc.type='sawtooth';engineFilter.type='lowpass';engineFilter.frequency.value=420;engineGain.gain.value=0;
+   engineOsc.connect(engineFilter);engineFilter.connect(engineGain);engineGain.connect(engineAudio.destination);engineOsc.start();}
+  if(engineAudio.state==='suspended')engineAudio.resume();
+ }catch(e){}
+}
+function engineUpdate(){
+ if(!engineAudio||!engineOsc)return;
+ const rpm=75+Math.abs(speed)*24+engine*8;
+ engineOsc.frequency.setTargetAtTime(rpm,engineAudio.currentTime,.08);
+ engineFilter.frequency.setTargetAtTime(220+Math.abs(speed)*55,engineAudio.currentTime,.1);
+ engineGain.gain.setTargetAtTime(running?.025:0,engineAudio.currentTime,.12);
+}
+function oneShot(freq=440,duration=.12,type='square'){
+ try{startEngineAudio();if(!engineAudio)return;let o=engineAudio.createOscillator(),g=engineAudio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.045,engineAudio.currentTime);g.gain.exponentialRampToValueAtTime(.001,engineAudio.currentTime+duration);o.connect(g);g.connect(engineAudio.destination);o.start();o.stop(engineAudio.currentTime+duration)}catch(e){}
+}
+
+function addCoins(n){coins+=n;$('coins').textContent=coins;renderGarage()}
+function resetPickups(){pickups.forEach(o=>scene.remove(o));pickups=[];for(let i=0;i<45;i++){let o=mesh(new THREE.TorusGeometry(.55,.14,8,16),gold,(Math.random()-.5)*46,.9,-15-i*7);o.rotation.x=Math.PI/2;pickups.push(o)}}
+resetPickups();
+function startGame(){startEngineAudio();show('menu');$('menu').style.display='none';$('hud').style.display='block';$('controls').style.display='flex';$('hint').style.display='block';running=true;mode='explore';player.position.set(0,0,10);player.rotation.y=Math.PI;speed=0;$('mission').textContent='Explore & collect field coins';$('coins').textContent=coins;$('level').textContent=level;toast('Welcome to the village!')}
+$('start').onclick=startGame;$('openGarage').onclick=()=>{renderGarage();show('garage')};$('garageClose').onclick=()=>show('menu');$('openTow').onclick=()=>{show('tow');resetTow()};$('towClose').onclick=()=>show('menu');$('openMulti').onclick=()=>show('multi');$('multiClose').onclick=()=>show('menu');
+$('upgradeEngine').onclick=()=>{if(coins>=30){coins-=30;engine++;$('power').textContent=engine;renderGarage();toast('Engine upgraded!')}else toast('Not enough coins')};
+$('upgradeGrip').onclick=()=>{if(coins>=25){coins-=25;grip++;renderGarage();toast('Tyre grip upgraded!')}else toast('Not enough coins')};
+let towMe=0,towRival=0,towActive=false,towTimer=null;
+function resetTow(){towMe=0;towRival=0;towActive=false;updateTow();$('towMeter').textContent='Your pull: 0%';$('rivalMeter').textContent='Rival: 0%'}
+function updateTow(){$('towFill').style.width=towMe+'%';$('towMeter').textContent='Your pull: '+Math.floor(towMe)+'%';$('rivalMeter').textContent='Rival: '+Math.floor(towRival)+'%'}
+function beginTow(){resetTow();towActive=true;toast('Match started! Tap PULL quickly!');if(towTimer)clearInterval(towTimer);towTimer=setInterval(()=>{if(!towActive)return;towRival+=3+Math.random()*4;if(towRival>=100){towRival=100;towActive=false;toast('Rival wins this round. Try again!')}updateTow()},300)}
+$('towStart').onclick=beginTow;$('pull').onclick=()=>{if(!towActive)beginTow();oneShot(210,.08,'sawtooth');towMe+=Math.max(4,5+engine*1.1+grip*.7);if(towMe>=100){towMe=100;towActive=false;addCoins(35);toast('🏆 You win! +35 coins')}updateTow()};
+$('localMulti').onclick=()=>{show('menu');startGame();mode='local';p2.visible=true;toast('Local 2-player started! P1: WASD • P2: arrows')};
+['left','right','gas','brake'].forEach(k=>{let el=$(k);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function drive(obj,dt,left,right,forward,back,cap){let t=(keys[left]?1:0)-(keys[right]?1:0);obj.rotation.y+=t*dt*(1.0+Math.abs(speed)*.025);if(keys[forward])speed=Math.min(speed+dt*(5+engine),cap);else if(keys[back])speed=Math.max(speed-dt*10,-4);else speed*=.985;let v=new THREE.Vector3(0,0,-1).applyQuaternion(obj.quaternion);obj.position.addScaledVector(v,speed*dt);obj.position.x=THREE.MathUtils.clamp(obj.position.x,-130,130)}
+function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000||0,.04);last=t;
+if(running){engineUpdate();if(mode==='explore')drive(player,dt,'a','d','w','s',12+engine*2);else drive(player,dt,'a','d','w','s',12+engine*2);
+if(mode==='local'){let v=new THREE.Vector3(0,0,-1);let tr=(keys['arrowleft']?1:0)-(keys['arrowright']?1:0);p2.rotation.y+=tr*dt*1.5;if(keys['arrowup'])p2.position.addScaledVector(v,8*dt);if(keys['arrowdown'])p2.position.addScaledVector(v,-5*dt)}
+pickups.forEach(o=>{o.rotation.z+=dt*1.5;if(o.visible&&o.position.distanceTo(new THREE.Vector3(player.position.x,1,player.position.z))<2){o.visible=false;addCoins(2);oneShot(720,.09);toast('+2 field coins') }});
+}
+let cp=new THREE.Vector3(player.position.x,7,player.position.z+14);camera.position.lerp(cp,.08);camera.lookAt(player.position.x,1.5,player.position.z-4);renderer.render(scene,camera)}
+
+$('customize').onclick=()=>show('customPanel');$('customClose').onclick=()=>show('menu');
+document.querySelectorAll('[data-paint]').forEach(b=>b.onclick=()=>{
+ const c=Number(b.dataset.paint);player.children[0].material=M(c);
+ $('customStatus').textContent='Paint applied! Current finish: '+b.textContent;
+ oneShot(520,.12);
+});
+$('openMulti').onclick=()=>{show('multi');$('multi').innerHTML=`
+<h2>🌐 Online Multiplayer Setup</h2>
+<p>Online play needs a hosted game server. Enter your WebSocket server address below once you have deployed the included server starter.</p>
+<input id="wsAddress" placeholder="wss://your-server.example" style="width:100%;padding:12px;border-radius:9px;border:0;margin:6px 0">
+<button id="connectOnline">Connect</button><button class="alt" id="onlineBack">Back</button>
+<p id="onlineStatus" class="small">Status: Offline</p>
+<p class="small">This package includes a server starter, but no server is hosted or publicly reachable yet.</p>`;
+$('onlineBack').onclick=()=>show('menu');
+$('connectOnline').onclick=()=>{
+ const url=$('wsAddress').value.trim();const status=$('onlineStatus');
+ if(!url.startsWith('wss://')&&!url.startsWith('ws://')){status.textContent='Enter a valid ws:// or wss:// address.';return}
+ try{const ws=new WebSocket(url);status.textContent='Connecting…';
+ ws.onopen=()=>{status.textContent='Connected to server. Waiting for room support.';ws.send(JSON.stringify({type:'hello',game:'Desi Tractor Tochan'}));};
+ ws.onmessage=e=>{status.textContent='Server: '+String(e.data).slice(0,140)};
+ ws.onerror=()=>status.textContent='Could not connect. Check server URL and hosting.';
+ ws.onclose=()=>status.textContent='Connection closed.';
+ }catch(e){status.textContent='Connection failed.'}
+};};
+
+$('coins').textContent=coins;renderGarage();requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script><script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script></body></html>
